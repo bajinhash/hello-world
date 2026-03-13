@@ -1,18 +1,206 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="zh-CN">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-  <title>my-first-website</title>
-  <LINK href="styles.css" rel="stylesheet" type="text/css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoVision - 加密货币交易数据面板</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
 </head>
-
 <body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="logo">&#9670; CryptoVision</h1>
+      <span class="tagline">实时加密货币数据面板</span>
+    </div>
+    <div class="header-right">
+      <span class="last-update" id="lastUpdate">--</span>
+      <button class="btn-refresh" id="btnRefresh" title="刷新数据">&#x21bb;</button>
+    </div>
+  </header>
 
-<img src="https://octodex.github.com/images/daftpunktocat-thomas.gif" id="octocat" alt="octocat-gif" />
+  <!-- Global Stats Bar -->
+  <section class="global-stats" id="globalStats">
+    <div class="stat-card">
+      <span class="stat-label">总市值</span>
+      <span class="stat-value" id="totalMarketCap">--</span>
+      <span class="stat-change" id="marketCapChange">--</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">24h 交易量</span>
+      <span class="stat-value" id="totalVolume">--</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">BTC 主导率</span>
+      <span class="stat-value" id="btcDominance">--</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">ETH 主导率</span>
+      <span class="stat-value" id="ethDominance">--</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">活跃币种</span>
+      <span class="stat-value" id="activeCryptos">--</span>
+    </div>
+    <div class="stat-card fear-greed-card">
+      <span class="stat-label">恐惧贪婪指数</span>
+      <div class="fear-greed-display">
+        <span class="fear-greed-value" id="fearGreedValue">--</span>
+        <span class="fear-greed-label" id="fearGreedLabel">--</span>
+      </div>
+      <div class="fear-greed-bar">
+        <div class="fear-greed-fill" id="fearGreedFill"></div>
+        <div class="fear-greed-pointer" id="fearGreedPointer"></div>
+      </div>
+    </div>
+  </section>
 
-<!-- Change this code here by copy and pasting your template on line 15 -->
-<p>Welcome to your first GitHub Pages website!</p>
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Left Column: Chart + Market Table -->
+    <div class="left-column">
+      <!-- Price Chart Section -->
+      <section class="card chart-section">
+        <div class="chart-header">
+          <div class="chart-tabs">
+            <button class="chart-tab active" data-coin="bitcoin">BTC</button>
+            <button class="chart-tab" data-coin="ethereum">ETH</button>
+            <button class="chart-tab" data-coin="solana">SOL</button>
+            <button class="chart-tab" data-coin="binancecoin">BNB</button>
+          </div>
+          <div class="chart-price-info">
+            <span class="chart-current-price" id="chartPrice">--</span>
+            <span class="chart-price-change" id="chartChange">--</span>
+          </div>
+          <div class="chart-timeframes">
+            <button class="tf-btn" data-days="1">24H</button>
+            <button class="tf-btn active" data-days="7">7D</button>
+            <button class="tf-btn" data-days="30">30D</button>
+            <button class="tf-btn" data-days="90">90D</button>
+            <button class="tf-btn" data-days="365">1Y</button>
+          </div>
+        </div>
+        <div class="chart-container" id="priceChart"></div>
+      </section>
 
+      <!-- Market Table -->
+      <section class="card market-section">
+        <div class="market-header">
+          <h2>市场排行</h2>
+          <div class="market-controls">
+            <input type="text" class="search-input" id="searchInput" placeholder="搜索币种...">
+            <div class="page-controls">
+              <button class="page-btn" id="prevPage" disabled>&laquo;</button>
+              <span id="pageInfo">1 / 1</span>
+              <button class="page-btn" id="nextPage">&raquo;</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="market-table" id="marketTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="market_cap_rank">#</th>
+                <th>币种</th>
+                <th class="sortable" data-sort="current_price">价格</th>
+                <th class="sortable" data-sort="price_change_percentage_1h_in_currency">1h%</th>
+                <th class="sortable" data-sort="price_change_percentage_24h">24h%</th>
+                <th class="sortable" data-sort="price_change_percentage_7d_in_currency">7d%</th>
+                <th class="sortable" data-sort="total_volume">24h交易量</th>
+                <th class="sortable" data-sort="market_cap">市值</th>
+                <th>7日走势</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Sidebar widgets -->
+    <div class="right-column">
+      <!-- Trending Coins -->
+      <section class="card widget">
+        <h3 class="widget-title">&#128293; 热门趋势</h3>
+        <div class="trending-list" id="trendingList">
+          <div class="loading-placeholder">加载中...</div>
+        </div>
+      </section>
+
+      <!-- Top Gainers -->
+      <section class="card widget">
+        <h3 class="widget-title">&#9650; 涨幅榜 (24h)</h3>
+        <div class="gainer-list" id="gainerList">
+          <div class="loading-placeholder">加载中...</div>
+        </div>
+      </section>
+
+      <!-- Top Losers -->
+      <section class="card widget">
+        <h3 class="widget-title">&#9660; 跌幅榜 (24h)</h3>
+        <div class="loser-list" id="loserList">
+          <div class="loading-placeholder">加载中...</div>
+        </div>
+      </section>
+
+      <!-- Gas Tracker -->
+      <section class="card widget">
+        <h3 class="widget-title">&#9981; ETH Gas Tracker</h3>
+        <div class="gas-tracker" id="gasTracker">
+          <div class="gas-item">
+            <span class="gas-speed">&#128034; 低速</span>
+            <span class="gas-price" id="gasLow">-- Gwei</span>
+          </div>
+          <div class="gas-item">
+            <span class="gas-speed">&#128008; 标准</span>
+            <span class="gas-price" id="gasMid">-- Gwei</span>
+          </div>
+          <div class="gas-item">
+            <span class="gas-speed">&#9889; 快速</span>
+            <span class="gas-price" id="gasHigh">-- Gwei</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BTC vs ETH Comparison -->
+      <section class="card widget">
+        <h3 class="widget-title">BTC vs ETH</h3>
+        <div class="comparison" id="comparison">
+          <div class="comparison-row">
+            <span class="cmp-label">价格</span>
+            <span class="cmp-btc" id="cmpBtcPrice">--</span>
+            <span class="cmp-eth" id="cmpEthPrice">--</span>
+          </div>
+          <div class="comparison-row">
+            <span class="cmp-label">24h%</span>
+            <span class="cmp-btc" id="cmpBtc24h">--</span>
+            <span class="cmp-eth" id="cmpEth24h">--</span>
+          </div>
+          <div class="comparison-row">
+            <span class="cmp-label">市值</span>
+            <span class="cmp-btc" id="cmpBtcMcap">--</span>
+            <span class="cmp-eth" id="cmpEthMcap">--</span>
+          </div>
+          <div class="comparison-row">
+            <span class="cmp-label">交易量</span>
+            <span class="cmp-btc" id="cmpBtcVol">--</span>
+            <span class="cmp-eth" id="cmpEthVol">--</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>数据来源: CoinGecko API &amp; Alternative.me | 自动刷新间隔: 60秒</p>
+    <p>CryptoVision &copy; 2026 - 仅供参考，不构成投资建议</p>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
