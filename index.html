@@ -1,18 +1,119 @@
 <!DOCTYPE html>
-
-<html>
+<html lang="zh-CN">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-  <title>my-first-website</title>
-  <LINK href="styles.css" rel="stylesheet" type="text/css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Binance 数据面板</title>
+  <link href="styles.css" rel="stylesheet" type="text/css">
 </head>
-
 <body>
+  <header>
+    <h1>Binance 数据面板</h1>
+    <div class="header-controls">
+      <input type="text" id="search-input" placeholder="搜索币种..." />
+      <span id="last-update"></span>
+    </div>
+  </header>
 
-<img src="https://octodex.github.com/images/daftpunktocat-thomas.gif" id="octocat" alt="octocat-gif" />
+  <nav class="tabs">
+    <button class="tab active" data-tab="spot">现货</button>
+    <button class="tab" data-tab="futures">合约</button>
+    <button class="tab" data-tab="alpha">Alpha</button>
+  </nav>
 
-<!-- Change this code here by copy and pasting your template on line 15 -->
-<p>Welcome to your first GitHub Pages website!</p>
+  <main>
+    <section id="spot" class="tab-content active">
+      <div class="section-header">
+        <h2>现货行情</h2>
+        <div class="sort-controls">
+          <select id="spot-sort">
+            <option value="volume">按成交额</option>
+            <option value="change">按涨跌幅</option>
+            <option value="price">按价格</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table id="spot-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>币种</th>
+              <th>最新价 (USDT)</th>
+              <th>24h 涨跌幅</th>
+              <th>24h 最高</th>
+              <th>24h 最低</th>
+              <th>24h 成交量</th>
+              <th>24h 成交额 (USDT)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
+    <section id="futures" class="tab-content">
+      <div class="section-header">
+        <h2>U本位合约</h2>
+        <div class="sort-controls">
+          <select id="futures-sort">
+            <option value="volume">按成交额</option>
+            <option value="change">按涨跌幅</option>
+            <option value="price">按价格</option>
+            <option value="funding">按资金费率</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table id="futures-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>币种</th>
+              <th>标记价格</th>
+              <th>24h 涨跌幅</th>
+              <th>24h 最高</th>
+              <th>24h 最低</th>
+              <th>24h 成交量</th>
+              <th>24h 成交额 (USDT)</th>
+              <th>资金费率</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="alpha" class="tab-content">
+      <div class="section-header">
+        <h2>Alpha 币种</h2>
+        <p class="alpha-desc">Binance Alpha 精选的早期项目代币 — 数据来自 DEX 链上行情</p>
+      </div>
+      <div id="alpha-notice" class="notice">
+        Alpha 币种数据需要通过 Binance Alpha API 获取。当前展示的是已知的 Alpha 项目列表与链上概览。
+      </div>
+      <div class="table-wrapper">
+        <table id="alpha-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>项目</th>
+              <th>代币</th>
+              <th>链</th>
+              <th>状态</th>
+              <th>描述</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>数据来源: Binance Public API | 自动刷新间隔: 30秒</p>
+  </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>
